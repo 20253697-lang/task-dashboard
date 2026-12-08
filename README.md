@@ -8,10 +8,7 @@ search, filtering, sorting, and pagination. A browser-based mock API
 persists tasks locally without requiring a separate backend.
 
 ## Submission
-
-- Repository: this GitHub repository.
-- Live deployment: pending; add the deployed application URL before submission.
-
+- Live deployment: https://task-dashboard-ashy-zeta.vercel.app/
 ## Features
 
 - Task cards showing title, description, status, priority, assignee, and due date.
