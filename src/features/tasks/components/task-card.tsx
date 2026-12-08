@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import {
   PRIORITY_LABELS,
   STATUS_LABELS,
@@ -49,6 +51,16 @@ export function TaskCard({ task, today }: TaskCardProps) {
             {formatDueDate(task.dueDate)}
           </time>
         </span>
+      </div>
+
+      <div className="mt-4 flex justify-end">
+        <Link
+          href={`/tasks/${task.id}/edit`}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+          aria-label={`Edit ${task.title}`}
+        >
+          Edit
+        </Link>
       </div>
     </li>
   );

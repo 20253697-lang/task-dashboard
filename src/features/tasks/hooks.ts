@@ -15,18 +15,26 @@ import {
 } from "./queries";
 import type { TaskFormValues } from "./schema";
 
+type TaskQueryBehavior = {
+  refetchOnWindowFocus?: boolean;
+  refetchOnReconnect?: boolean;
+};
+
 export function useTasks(params: TaskListParams) {
   return useQuery({
     ...taskListOptions(params),
-
-    // Keep the previous page visible during navigation. The dashboard must
-    // mark it as updating and avoid treating placeholder data as current.
     placeholderData: keepPreviousData,
   });
 }
 
-export function useTask(id: string) {
-  return useQuery(taskDetailOptions(id));
+export function useTask(
+  id: string,
+  behavior: TaskQueryBehavior = {},
+) {
+  return useQuery({
+    ...taskDetailOptions(id),
+    ...behavior,
+  });
 }
 
 export function useCreateTask() {
@@ -34,6 +42,7 @@ export function useCreateTask() {
 
   return useMutation({
     mutationFn: (values: TaskFormValues) => taskApi.create(values),
+
     onSuccess: async (task) => {
       queryClient.setQueryData(taskKeys.detail(task.id), task);
 
@@ -57,8 +66,8 @@ export function useUpdateTask() {
     }) => taskApi.update(id, values),
 
     onSuccess: async (task) => {
-      // The API response is authoritative, including normalized values
-      // and the updated timestamp.
+      // Use the API response, including normalized values and timestamps,
+      // as the authoritative detail record.
       queryClient.setQueryData(taskKeys.detail(task.id), task);
 
       await queryClient.invalidateQueries({

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { TaskFilters } from "./components/task-filters";
 import { TaskList } from "./components/task-list";
 import { TaskListSkeleton } from "./components/task-list-skeleton";
@@ -9,6 +8,8 @@ import { TaskPagination } from "./components/task-pagination";
 import { useTasks } from "./hooks";
 import { toLocalDateString } from "./task-display";
 import { useTaskFilters } from "./use-task-filters";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 function useToday() {
   const [today, setToday] = useState(() =>
@@ -61,17 +62,26 @@ export default function TaskDashboard() {
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">
-          Workspace
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Task dashboard
-        </h1>
-        <p className="text-muted-foreground">
-          Organize your work and track what needs attention.
-        </p>
-      </header>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+  <div className="space-y-2">
+    <p className="text-sm font-medium text-muted-foreground">
+      Workspace
+    </p>
+    <h1 className="text-3xl font-semibold tracking-tight">
+      Task dashboard
+    </h1>
+    <p className="text-muted-foreground">
+      Organize your work and track what needs attention.
+    </p>
+  </div>
+
+  <Link
+    href="/tasks/new"
+    className={buttonVariants({ size: "lg" })}
+  >
+    New task
+  </Link>
+</header>
 
       <TaskFilters
         params={params}

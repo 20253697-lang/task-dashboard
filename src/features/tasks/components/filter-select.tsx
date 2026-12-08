@@ -1,5 +1,6 @@
 "use client";
 
+import type { Ref } from "react";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -20,6 +21,10 @@ type FilterSelectProps<T extends string> = {
   value: T;
   options: FilterOption<T>[];
   onValueChange: (value: T) => void;
+  onBlur?: () => void;
+  triggerRef?: Ref<HTMLButtonElement>;
+  error?: string;
+  required?: boolean;
 };
 
 export function FilterSelect<T extends string>({
@@ -28,14 +33,23 @@ export function FilterSelect<T extends string>({
   value,
   options,
   onValueChange,
+  onBlur,
+  triggerRef,
+  error,
+  required = false,
 }: FilterSelectProps<T>) {
+  const errorId = `${id}-error`;
+
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>
+        {label}
+        {required && <span aria-hidden="true"> *</span>}
+      </Label>
 
       <Select
         items={options}
-        value={value}
+        value={value === "" ? null : value}
         onValueChange={(nextValue) => {
           const selected = options.find(
             (option) => option.value === nextValue,
@@ -46,8 +60,16 @@ export function FilterSelect<T extends string>({
           }
         }}
       >
-        <SelectTrigger id={id} className="h-9 w-full">
-          <SelectValue />
+        <SelectTrigger
+          ref={triggerRef}
+          id={id}
+          className="h-9 w-full"
+          onBlur={onBlur}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
+          aria-required={required}
+        >
+          <SelectValue placeholder={`Select ${label.toLowerCase()}`} />
         </SelectTrigger>
 
         <SelectContent>
@@ -58,6 +80,12 @@ export function FilterSelect<T extends string>({
           ))}
         </SelectContent>
       </Select>
+
+      {error && (
+        <p id={errorId} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
