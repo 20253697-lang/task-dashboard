@@ -187,13 +187,16 @@ test("unsafe return destinations fall back to the dashboard", async ({
 }) => {
   await page.goto("/tasks/new?returnTo=https%3A%2F%2Fexample.com");
 
+  const applicationOrigin = new URL(page.url()).origin;
+
   await expect(
     page.getByRole("heading", { name: "Create task", exact: true }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
 
-  await expect(page).toHaveURL("http://127.0.0.1:3100/");
+  await expect(page).toHaveURL(`${applicationOrigin}/`);
+
   await expect(
     page.getByRole("heading", { name: "Task dashboard", exact: true }),
   ).toBeVisible();
