@@ -12,6 +12,7 @@ import { useTasks } from "./hooks";
 import type { Task } from "./schema";
 import { toLocalDateString } from "./task-display";
 import { useTaskFilters } from "./use-task-filters";
+import { TaskRefreshButton } from "./components/task-refresh-button";
 
 function useToday() {
   const [today, setToday] = useState(() =>
@@ -98,15 +99,22 @@ export default function TaskDashboard() {
           </p>
         </div>
 
-        <Link
-          href={{
-            pathname: "/tasks/new",
-            query: { returnTo: dashboardHref },
-          }}
-          className={buttonVariants({ size: "lg" })}
-        >
-          New task
-        </Link>
+       <div className="flex flex-wrap gap-2">
+  <TaskRefreshButton
+    isFetching={query.isFetching}
+    onRefresh={() => void query.refetch()}
+  />
+
+  <Link
+    href={{
+      pathname: "/tasks/new",
+      query: { returnTo: dashboardHref },
+    }}
+    className={buttonVariants({ size: "lg" })}
+  >
+    New task
+  </Link>
+</div>
       </header>
 
       <TaskFilters

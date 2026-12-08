@@ -2,13 +2,12 @@
 
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
+import { AppErrorBoundary } from "@/components/shared/app-error-boundary";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const BrowserProviders = dynamic(
   () => import("./browser-providers").then((module) => module.Providers),
   {
-    // The mock API depends on service workers and browser storage.
-    // Keep its provider out of the server-rendered component graph.
     ssr: false,
     loading: () => (
       <main
@@ -27,5 +26,9 @@ const BrowserProviders = dynamic(
 );
 
 export function Providers({ children }: { children: ReactNode }) {
-  return <BrowserProviders>{children}</BrowserProviders>;
+  return (
+    <AppErrorBoundary>
+      <BrowserProviders>{children}</BrowserProviders>
+    </AppErrorBoundary>
+  );
 }
