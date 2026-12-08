@@ -8,10 +8,7 @@ search, filtering, sorting, and pagination. A browser-based mock API
 persists tasks locally without requiring a separate backend.
 
 ## Submission
-
-- Repository: this GitHub repository.
-- Live deployment: pending; add the deployed application URL before submission.
-
+- Live deployment: https://task-dashboard-ashy-zeta.vercel.app/
 ## Features
 
 - Task cards showing title, description, status, priority, assignee, and due date.
@@ -120,6 +117,7 @@ Run:
 
 ```bash
 npm run test:e2e
+PLAYWRIGHT_BASE_URL=https://task-dashboard-ashy-zeta.vercel.app npm run test:e2e
 ```
 
 Playwright builds the application and launches a production server on
@@ -284,6 +282,41 @@ location.reload();
 
 Corrupted stored data is reported instead of silently overwritten.
 
+## Performance
+
+- **Debounced search:** title searches wait 350 ms after typing stops,
+  reducing API requests without delaying input updates.
+
+- **Request cancellation:** query functions pass TanStack Query's abort
+  signal to fetch, allowing obsolete requests to be cancelled. Separate,
+  parameterized query keys keep different result sets isolated.
+
+- **Retained pagination data:** `placeholderData: keepPreviousData` keeps
+  the previous page visible while the next page loads, reducing loading
+  flicker and layout disruption. Placeholder results are marked as updating,
+  and their edit/delete actions are disabled.
+
+- **API-side result processing:** filtering, sorting, and pagination happen
+  in the mock API handlers. The dashboard renders only the returned page.
+
+- **Deliberate caching:** queries use a 30-second stale time. Successful
+  mutations update relevant detail entries and invalidate task lists rather
+  than resetting the entire cache.
+
+- **Throttled refresh:** manual refresh runs immediately but ignores repeated
+  actions within one second. The button also disables during fetching.
+
+- **Lazy browser initialization:** the browser-only provider is dynamically
+  imported, separating mock-worker initialization from the server-rendered
+  application entry point.
+
+- **Stable callbacks and reusable utilities:** URL-update and delete-selection
+  callbacks use `useCallback`. Date formatting reuses a module-level
+  `Intl.DateTimeFormat`, and assignee names use a prebuilt lookup map.
+
+Task cards are not manually memoized. Additional memoization would be added
+only if profiling identifies meaningful rendering cost.
+
 ## Limitations and trade-offs
 
 - Data is local to a browser and origin, not shared across users or devices.
@@ -320,4 +353,4 @@ Failed browser runs upload screenshots and traces for diagnosis.
 - Verify create, edit, delete, search, filters, pagination, and reload persistence.
 - Check direct navigation to an edit route.
 - Confirm there are no startup or rendering errors in the browser console.
-- Add the live URL to the Submission section.
+
