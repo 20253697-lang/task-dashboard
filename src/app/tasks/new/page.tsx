@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import TaskEditor from "@/features/tasks/task-editor";
 
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function NewTaskPage() {
-  return <TaskEditor mode="create" />;
+  return (
+    <Suspense fallback={<p className="p-6">Loading task editor…</p>}>
+      <TaskEditor mode="create" />
+    </Suspense>
+  );
 }

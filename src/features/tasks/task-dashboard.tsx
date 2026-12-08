@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { TaskFilters } from "./components/task-filters";
 import { TaskList } from "./components/task-list";
 import { TaskListSkeleton } from "./components/task-list-skeleton";
@@ -8,8 +10,6 @@ import { TaskPagination } from "./components/task-pagination";
 import { useTasks } from "./hooks";
 import { toLocalDateString } from "./task-display";
 import { useTaskFilters } from "./use-task-filters";
-import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
 
 function useToday() {
   const [today, setToday] = useState(() =>
@@ -21,8 +21,6 @@ function useToday() {
       setToday(toLocalDateString(new Date()));
     }
 
-    // Keep overdue labels current in a tab left open overnight, and update
-    // immediately when a suspended/background tab becomes visible.
     const interval = window.setInterval(updateToday, 60_000);
     document.addEventListener("visibilitychange", updateToday);
 
@@ -36,7 +34,13 @@ function useToday() {
 }
 
 export default function TaskDashboard() {
-  const { params, setFilters, clearFilters } = useTaskFilters();
+  const {
+    params,
+    dashboardHref,
+    setFilters,
+    clearFilters,
+  } = useTaskFilters();
+
   const query = useTasks(params);
   const today = useToday();
   const data = query.data;
@@ -45,7 +49,7 @@ export default function TaskDashboard() {
   const placeholder = query.isPlaceholderData;
 
   useEffect(() => {
-    // Only authoritative results may correct the current URL.
+    // Never correct the URL using results from the previous query.
     if (
       actualPage !== undefined &&
       !placeholder &&
@@ -63,25 +67,28 @@ export default function TaskDashboard() {
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
-  <div className="space-y-2">
-    <p className="text-sm font-medium text-muted-foreground">
-      Workspace
-    </p>
-    <h1 className="text-3xl font-semibold tracking-tight">
-      Task dashboard
-    </h1>
-    <p className="text-muted-foreground">
-      Organize your work and track what needs attention.
-    </p>
-  </div>
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-muted-foreground">
+            Workspace
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">
+            Task dashboard
+          </h1>
+          <p className="text-muted-foreground">
+            Organize your work and track what needs attention.
+          </p>
+        </div>
 
-  <Link
-    href="/tasks/new"
-    className={buttonVariants({ size: "lg" })}
-  >
-    New task
-  </Link>
-</header>
+        <Link
+          href={{
+            pathname: "/tasks/new",
+            query: { returnTo: dashboardHref },
+          }}
+          className={buttonVariants({ size: "lg" })}
+        >
+          New task
+        </Link>
+      </header>
 
       <TaskFilters
         params={params}
@@ -137,6 +144,7 @@ export default function TaskDashboard() {
               tasks={data.items}
               today={today}
               updating={query.isPlaceholderData}
+              returnTo={dashboardHref}
             />
           )}
 

@@ -14,9 +14,14 @@ import {
 type TaskCardProps = {
   task: Task;
   today: string;
+  returnTo: string;
 };
 
-export function TaskCard({ task, today }: TaskCardProps) {
+export function TaskCard({
+  task,
+  today,
+  returnTo,
+}: TaskCardProps) {
   const overdue = isTaskOverdue(task, today);
 
   return (
@@ -55,8 +60,14 @@ export function TaskCard({ task, today }: TaskCardProps) {
 
       <div className="mt-4 flex justify-end">
         <Link
-          href={`/tasks/${task.id}/edit`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          href={{
+            pathname: `/tasks/${task.id}/edit`,
+            query: { returnTo },
+          }}
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+          })}
           aria-label={`Edit ${task.title}`}
         >
           Edit

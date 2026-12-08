@@ -5,9 +5,15 @@ type TaskListProps = {
   tasks: Task[];
   today: string;
   updating: boolean;
+  returnTo: string;
 };
 
-export function TaskList({ tasks, today, updating }: TaskListProps) {
+export function TaskList({
+  tasks,
+  today,
+  updating,
+  returnTo,
+}: TaskListProps) {
   return (
     <ul
       className={`grid gap-4 transition-opacity motion-reduce:transition-none md:grid-cols-2 ${
@@ -15,7 +21,12 @@ export function TaskList({ tasks, today, updating }: TaskListProps) {
       }`}
     >
       {tasks.map((task) => (
-        <TaskCard key={task.id} task={task} today={today} />
+        <TaskCard
+          key={task.id}
+          task={task}
+          today={today}
+          returnTo={returnTo}
+        />
       ))}
     </ul>
   );

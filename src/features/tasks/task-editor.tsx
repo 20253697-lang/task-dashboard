@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,6 +16,7 @@ import {
   useUpdateTask,
 } from "./hooks";
 import type { TaskFormValues } from "./schema";
+import { useReturnToDashboard } from "./use-return-to-dashboard";
 
 type TaskEditorShellProps = {
   title: string;
@@ -46,15 +46,13 @@ function TaskEditorShell({
 }
 
 export function CreateTask() {
-  const router = useRouter();
+  const returnToDashboard = useReturnToDashboard();
   const createTask = useCreateTask();
 
   async function save(values: TaskFormValues): Promise<void> {
     await createTask.mutateAsync(values);
     toast.success("Task created.");
-
-    // A completed form should not remain the next Back destination.
-    router.replace("/");
+    returnToDashboard();
   }
 
   return (
@@ -63,18 +61,16 @@ export function CreateTask() {
         defaultValues={EMPTY_TASK_VALUES}
         submitLabel="Create task"
         onSubmit={save}
-        onCancel={() => router.replace("/")}
+        onCancel={returnToDashboard}
       />
     </TaskEditorShell>
   );
 }
 
 export function EditTask({ taskId }: { taskId: string }) {
-  const router = useRouter();
+  const returnToDashboard = useReturnToDashboard();
 
   const taskQuery = useTask(taskId, {
-    // The form owns a draft. Automatically refetching on tab focus or
-    // reconnect cannot safely merge remote changes into that draft.
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
@@ -84,7 +80,7 @@ export function EditTask({ taskId }: { taskId: string }) {
   async function save(values: TaskFormValues): Promise<void> {
     await updateTask.mutateAsync({ id: taskId, values });
     toast.success("Task updated.");
-    router.replace("/");
+    returnToDashboard();
   }
 
   if (taskQuery.isPending) {
@@ -102,8 +98,7 @@ export function EditTask({ taskId }: { taskId: string }) {
     );
   }
 
-  // A failed background refetch can coexist with cached data. Only an
-  // initial failure without data should replace the editor.
+  // Cached data keeps the form mounted after a failed background refetch.
   if (!taskQuery.data) {
     const missing =
       taskQuery.error instanceof ApiError &&
@@ -120,10 +115,7 @@ export function EditTask({ taskId }: { taskId: string }) {
         </p>
 
         <div className="flex flex-wrap gap-3">
-          <Button
-            variant="outline"
-            onClick={() => router.replace("/")}
-          >
+          <Button variant="outline" onClick={returnToDashboard}>
             Back to dashboard
           </Button>
 
@@ -157,7 +149,7 @@ export function EditTask({ taskId }: { taskId: string }) {
         defaultValues={toTaskFormValues(taskQuery.data)}
         submitLabel="Save changes"
         onSubmit={save}
-        onCancel={() => router.replace("/")}
+        onCancel={returnToDashboard}
       />
     </TaskEditorShell>
   );

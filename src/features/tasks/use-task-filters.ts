@@ -22,13 +22,15 @@ export function useTaskFilters() {
   const searchParams = useSearchParams();
   const params = readDashboardParams(searchParams);
 
+  const queryString = searchParams.toString();
+  const dashboardHref = queryString ? `/?${queryString}` : "/";
+
   const setFilters = useCallback(
     (
       patch: Partial<TaskListParams>,
       mode: NavigationMode = "push",
     ) => {
-      // Read at invocation time so a delayed search preserves filters
-      // selected after the user started typing.
+      // Use the latest URL so a delayed search preserves newer filters.
       const url = new URL(window.location.href);
 
       url.search = updateDashboardParams(
@@ -44,7 +46,6 @@ export function useTaskFilters() {
   const clearFilters = useCallback(() => {
     const url = new URL(window.location.href);
 
-    // Clearing filters preserves the user's sort and page-size preferences.
     for (const key of ["search", "status", "priority", "page"]) {
       url.searchParams.delete(key);
     }
@@ -52,5 +53,10 @@ export function useTaskFilters() {
     commitUrl(url, "push");
   }, []);
 
-  return { params, setFilters, clearFilters };
+  return {
+    params,
+    dashboardHref,
+    setFilters,
+    clearFilters,
+  };
 }
