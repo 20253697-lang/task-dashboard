@@ -117,6 +117,7 @@ Run:
 
 ```bash
 npm run test:e2e
+PLAYWRIGHT_BASE_URL=https://task-dashboard-ashy-zeta.vercel.app npm run test:e2e
 ```
 
 Playwright builds the application and launches a production server on
