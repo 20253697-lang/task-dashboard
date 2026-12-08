@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -81,6 +81,17 @@ export function TaskForm({
   onSubmit,
   onCancel,
 }: TaskFormProps) {
+  // Next.js can retain hidden pages during navigation. Each form needs
+  // unique IDs so labels never point to another mounted form's controls.
+  const formId = useId();
+  const titleId = `${formId}-title`;
+  const descriptionId = `${formId}-description`;
+  const dueDateId = `${formId}-due-date`;
+  const titleErrorId = `${titleId}-error`;
+  const descriptionErrorId = `${descriptionId}-error`;
+  const dueDateErrorId = `${dueDateId}-error`;
+  const dueDateHelpId = `${dueDateId}-help`;
+
   const {
     register,
     control,
@@ -108,8 +119,7 @@ export function TaskForm({
     const target = pendingFocusRef.current;
     pendingFocusRef.current = null;
 
-    // Controls cannot receive focus while the fieldset is disabled.
-    // Restore focus after the failed submission has finished.
+    // Restore focus only after the fieldset has been re-enabled.
     if (target === "summary") {
       errorSummaryRef.current?.focus();
     } else if (target) {
@@ -131,8 +141,6 @@ export function TaskForm({
           const field = formFieldNames.safeParse(name);
           const message = messages[0];
 
-          // Never pass an arbitrary server-provided field name to RHF.
-          // Unknown fields remain represented by the summary message.
           if (field.success && message) {
             setError(field.data, {
               type: "server",
@@ -157,8 +165,6 @@ export function TaskForm({
   }
 
   function cancel() {
-    // Protect the explicit Cancel action. Other navigation is handled
-    // separately; this is not a global unsaved-changes guard.
     if (
       isDirty &&
       !window.confirm("Discard your unsaved task changes?")
@@ -172,9 +178,9 @@ export function TaskForm({
   return (
     <form
       noValidate
-onSubmit={(event) => {
-  void handleSubmit(submit)(event);
-}}
+      onSubmit={(event) => {
+        void handleSubmit(submit)(event);
+      }}
       aria-busy={isSubmitting}
       className="space-y-6"
     >
@@ -193,37 +199,37 @@ onSubmit={(event) => {
         <legend className="sr-only">Task details</legend>
 
         <div className="space-y-2">
-          <Label htmlFor="task-title">
+          <Label htmlFor={titleId}>
             Title <span aria-hidden="true">*</span>
           </Label>
           <Input
-            id="task-title"
+            id={titleId}
             {...register("title")}
             placeholder="What needs to be done?"
             aria-required="true"
             aria-invalid={Boolean(errors.title)}
-            aria-describedby={errors.title ? "task-title-error" : undefined}
+            aria-describedby={errors.title ? titleErrorId : undefined}
           />
           <FieldError
-            id="task-title-error"
+            id={titleErrorId}
             message={errors.title?.message}
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="task-description">Description</Label>
+          <Label htmlFor={descriptionId}>Description</Label>
           <Textarea
-            id="task-description"
+            id={descriptionId}
             {...register("description")}
             placeholder="Add context, requirements, or useful details."
             rows={5}
             aria-invalid={Boolean(errors.description)}
             aria-describedby={
-              errors.description ? "task-description-error" : undefined
+              errors.description ? descriptionErrorId : undefined
             }
           />
           <FieldError
-            id="task-description-error"
+            id={descriptionErrorId}
             message={errors.description?.message}
           />
         </div>
@@ -236,7 +242,7 @@ onSubmit={(event) => {
               control={control}
               render={({ field, fieldState }) => (
                 <FilterSelect<string>
-                  id={`task-${definition.name}`}
+                  id={`${formId}-${definition.name}`}
                   label={definition.label}
                   value={field.value}
                   options={definition.options}
@@ -251,29 +257,29 @@ onSubmit={(event) => {
           ))}
 
           <div className="space-y-2">
-            <Label htmlFor="task-due-date">
+            <Label htmlFor={dueDateId}>
               Due date <span aria-hidden="true">*</span>
             </Label>
             <Input
-              id="task-due-date"
+              id={dueDateId}
               type="date"
               {...register("dueDate")}
               aria-required="true"
               aria-invalid={Boolean(errors.dueDate)}
               aria-describedby={
                 errors.dueDate
-                  ? "task-due-date-help task-due-date-error"
-                  : "task-due-date-help"
+                  ? `${dueDateHelpId} ${dueDateErrorId}`
+                  : dueDateHelpId
               }
             />
             <p
-              id="task-due-date-help"
+              id={dueDateHelpId}
               className="text-xs text-muted-foreground"
             >
               Past deadlines are allowed for overdue tasks.
             </p>
             <FieldError
-              id="task-due-date-error"
+              id={dueDateErrorId}
               message={errors.dueDate?.message}
             />
           </div>

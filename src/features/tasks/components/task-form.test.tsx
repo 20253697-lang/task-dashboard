@@ -98,6 +98,39 @@ describe("task form", () => {
       });
     });
   });
+  it("uses unique control IDs when multiple forms remain mounted", () => {
+  const { container } = render(
+    <>
+      <div hidden>
+        <TaskForm
+          defaultValues={values}
+          submitLabel="Create task"
+          onSubmit={vi.fn()}
+          onCancel={vi.fn()}
+        />
+      </div>
+
+      <TaskForm
+        defaultValues={values}
+        submitLabel="Save changes"
+        onSubmit={vi.fn()}
+        onCancel={vi.fn()}
+      />
+    </>,
+  );
+
+  const titleLabels = Array.from(
+    container.querySelectorAll<HTMLLabelElement>("label"),
+  ).filter((label) => label.textContent?.trim().startsWith("Title"));
+
+  expect(titleLabels).toHaveLength(2);
+  expect(titleLabels[0].htmlFor).not.toBe(titleLabels[1].htmlFor);
+
+  for (const label of titleLabels) {
+    expect(label.control).not.toBeNull();
+    expect(label.control?.closest("form")).toBe(label.closest("form"));
+  }
+});
 
   it("reports oversized input instead of silently truncating it", async () => {
     const onSubmit = vi.fn();
