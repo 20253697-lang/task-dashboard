@@ -65,7 +65,10 @@ describe("taskFormSchema", () => {
     ["invalid priority", { priority: "urgent" }],
     ["missing deadline", { dueDate: "" }],
     ["impossible deadline", { dueDate: "2026-02-30" }],
-    ["timestamp instead of date", { dueDate: "2026-12-15T00:00:00Z" }],
+    [
+      "timestamp instead of date",
+      { dueDate: "2026-12-15T00:00:00Z" },
+    ],
     ["missing assignee", { assignedUserId: "" }],
     ["unknown assignee", { assignedUserId: "unknown" }],
   ])("rejects %s", (_name, overrides) => {
@@ -75,6 +78,15 @@ describe("taskFormSchema", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it("rejects a deadline that would roll into the next month", () => {
+    expect(
+      taskFormSchema.safeParse({
+        ...validTask,
+        dueDate: "2026-02-31",
+      }).success,
+    ).toBe(false);
   });
 
   it("provides an actionable message for a blank title", () => {
