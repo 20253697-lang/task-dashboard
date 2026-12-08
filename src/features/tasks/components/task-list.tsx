@@ -6,6 +6,7 @@ type TaskListProps = {
   today: string;
   updating: boolean;
   returnTo: string;
+  onDelete: (task: Task, trigger: HTMLButtonElement) => void;
 };
 
 export function TaskList({
@@ -13,6 +14,7 @@ export function TaskList({
   today,
   updating,
   returnTo,
+  onDelete,
 }: TaskListProps) {
   return (
     <ul
@@ -26,6 +28,8 @@ export function TaskList({
           task={task}
           today={today}
           returnTo={returnTo}
+          actionsDisabled={updating}
+          onDelete={onDelete}
         />
       ))}
     </ul>

@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DeleteTaskDialog } from "./components/delete-task-dialog";
 import { TaskFilters } from "./components/task-filters";
 import { TaskList } from "./components/task-list";
 import { TaskListSkeleton } from "./components/task-list-skeleton";
 import { TaskPagination } from "./components/task-pagination";
 import { useTasks } from "./hooks";
+import type { Task } from "./schema";
 import { toLocalDateString } from "./task-display";
 import { useTaskFilters } from "./use-task-filters";
 
@@ -45,11 +47,24 @@ export default function TaskDashboard() {
   const today = useToday();
   const data = query.data;
 
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  const requestDelete = useCallback(
+    (task: Task, trigger: HTMLButtonElement) => {
+      deleteTriggerRef.current = trigger;
+      setSelectedTask(task);
+    },
+    [],
+  );
+
   const actualPage = data?.page;
   const placeholder = query.isPlaceholderData;
 
   useEffect(() => {
-    // Never correct the URL using results from the previous query.
+    // Deleting the final record on a page may make that page invalid.
+    // Only authoritative results may correct the current URL.
     if (
       actualPage !== undefined &&
       !placeholder &&
@@ -71,7 +86,11 @@ export default function TaskDashboard() {
           <p className="text-sm font-medium text-muted-foreground">
             Workspace
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-3xl font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             Task dashboard
           </h1>
           <p className="text-muted-foreground">
@@ -145,6 +164,7 @@ export default function TaskDashboard() {
               today={today}
               updating={query.isPlaceholderData}
               returnTo={dashboardHref}
+              onDelete={requestDelete}
             />
           )}
 
@@ -157,6 +177,18 @@ export default function TaskDashboard() {
           />
         </section>
       ) : null}
+
+      <DeleteTaskDialog
+        task={selectedTask}
+        onClose={() => setSelectedTask(null)}
+        finalFocus={() => {
+          const trigger = deleteTriggerRef.current;
+
+          // Cancel returns focus to the trigger. After deletion, that
+          // button may be gone, so focus the stable dashboard heading.
+          return trigger?.isConnected ? trigger : headingRef.current;
+        }}
+      />
     </main>
   );
 }

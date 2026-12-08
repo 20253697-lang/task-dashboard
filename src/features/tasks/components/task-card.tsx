@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   PRIORITY_LABELS,
   STATUS_LABELS,
@@ -15,12 +17,16 @@ type TaskCardProps = {
   task: Task;
   today: string;
   returnTo: string;
+  actionsDisabled: boolean;
+  onDelete: (task: Task, trigger: HTMLButtonElement) => void;
 };
 
 export function TaskCard({
   task,
   today,
   returnTo,
+  actionsDisabled,
+  onDelete,
 }: TaskCardProps) {
   const overdue = isTaskOverdue(task, today);
 
@@ -58,20 +64,36 @@ export function TaskCard({
         </span>
       </div>
 
-      <div className="mt-4 flex justify-end">
-        <Link
-          href={{
-            pathname: `/tasks/${task.id}/edit`,
-            query: { returnTo },
-          }}
-          className={buttonVariants({
-            variant: "outline",
-            size: "sm",
-          })}
-          aria-label={`Edit ${task.title}`}
+      <div className="mt-4 flex justify-end gap-2">
+        {actionsDisabled ? (
+          <Button variant="outline" size="sm" disabled>
+            Edit
+          </Button>
+        ) : (
+          <Link
+            href={{
+              pathname: `/tasks/${task.id}/edit`,
+              query: { returnTo },
+            }}
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+            })}
+            aria-label={`Edit ${task.title}`}
+          >
+            Edit
+          </Link>
+        )}
+
+        <Button
+          variant="destructive"
+          size="sm"
+          disabled={actionsDisabled}
+          aria-label={`Delete ${task.title}`}
+          onClick={(event) => onDelete(task, event.currentTarget)}
         >
-          Edit
-        </Link>
+          Delete
+        </Button>
       </div>
     </li>
   );
