@@ -1,0 +1,38 @@
+"use client";
+
+import { useCallback, useEffect, useRef } from "react";
+
+export function useDebouncedCallback<T>(
+  callback: (value: T) => void,
+  delay: number,
+) {
+  const callbackRef = useRef(callback);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
+
+  const cancel = useCallback(() => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cancel, [cancel]);
+
+  const schedule = useCallback(
+    (value: T) => {
+      cancel();
+
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null;
+        callbackRef.current(value);
+      }, delay);
+    },
+    [cancel, delay],
+  );
+
+  return { schedule, cancel };
+}

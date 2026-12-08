@@ -1,9 +1,12 @@
-import TaskListPreview from "@/features/tasks/task-list-preview";
+import { Suspense } from "react";
+import TaskDashboard from "@/features/tasks/task-dashboard";
 
-// This demo waits for a browser-only mock API before rendering task content.
-// It does not promise a server-rendered, instant task view.
 export const instant = false;
 
 export default function HomePage() {
-  return <TaskListPreview />;
+  return (
+    <Suspense fallback={<p className="p-6">Loading dashboard…</p>}>
+      <TaskDashboard />
+    </Suspense>
+  );
 }
